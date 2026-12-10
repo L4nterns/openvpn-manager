@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>安全接入客户端</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Login / Standby View -->
+    <div id="view-login" class="view">
+      <header class="hero hero-standby">
+        <div class="hero-top">
+          <div class="brand-lockup">
+            <div class="brand-badge" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2.5L4.5 5.6V11.8C4.5 16.55 7.72 20.66 12 22C16.28 20.66 19.5 16.55 19.5 11.8V5.6L12 2.5Z" stroke="#E2EEFF" stroke-width="1.75" stroke-linejoin="round"/>
+                <rect x="9" y="10.8" width="6" height="4.8" rx="1.2" fill="#E2EEFF"/>
+                <path d="M10.2 10.8V9.2C10.2 8.21 11.01 7.4 12 7.4C12.99 7.4 13.8 8.21 13.8 9.2V10.8" stroke="#E2EEFF" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="brand-meta">
+              <h1 id="login-profile-title" class="brand-title">安全接入客户端</h1>
+            </div>
+          </div>
+          <span id="login-status-pill" class="status-pill pill-idle">
+            <span class="status-dot"></span>
+            <span id="login-status-text">未连接</span>
+          </span>
+        </div>
+      </header>
+
+      <main class="main-body">
+        <!-- Unbound Stub Notice -->
+        <section id="unbound-card" class="card unbound-card hidden">
+          <div class="unbound-head">
+            <svg class="unbound-shield-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L4.5 6.1V11.9C4.5 16.4 7.6 20.3 12 21.6C16.4 20.3 19.5 16.4 19.5 11.9V6.1L12 3Z" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 8.5V12.8" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="15.8" r="1" fill="#B45309"/>
+            </svg>
+            <h2 class="unbound-title">未绑定接入网关</h2>
+          </div>
+          <p id="unbound-desc" class="unbound-desc">当前为未绑定网关的客户端模板程序，请从服务端管理平台导出专属客户端</p>
+          <p id="unbound-err" class="unbound-err hidden" role="alert"></p>
+        </section>
+
+        <!-- Bound Login Form -->
+        <div id="bound-section" class="bound-section">
+          <section class="card gateway-card">
+            <div id="gateway-view" class="gateway-row">
+              <div class="gateway-info">
+                <div class="gateway-label-row">
+                  <svg class="inline-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="6" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                    <rect x="3" y="14" width="18" height="6" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                    <circle cx="7" cy="7" r="1" fill="currentColor"/>
+                    <circle cx="7" cy="17" r="1" fill="currentColor"/>
+                  </svg>
+                  <span class="field-caption">网关</span>
+                </div>
+                <div class="gateway-value-row">
+                  <span id="gateway-addr-text" class="mono-addr">—</span>
+                  <span id="gateway-proto-badge" class="proto-badge">UDP</span>
+                </div>
+              </div>
+              <button id="btn-edit-gateway" type="button" class="btn-link">修改</button>
+            </div>
+
+            <div id="gateway-editor" class="gateway-editor hidden">
+              <div class="gateway-edit-grid">
+                <div class="edit-col-host">
+                  <label class="mini-label" for="input-gw-host">网关地址（IP 或域名）</label>
+                  <input id="input-gw-host" type="text" class="text-input compact-input" placeholder="例如 vpn.example.com" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="edit-col-port">
+                  <label class="mini-label" for="input-gw-port">端口</label>
+                  <input id="input-gw-port" type="number" min="1" max="65535" class="text-input compact-input" placeholder="1194">
+                </div>
+              </div>
+              <div id="gateway-edit-error" class="inline-hint-err hidden" role="alert"></div>
+              <div id="gateway-edit-actions" class="gateway-edit-actions">
+                <button id="btn-reset-gateway" type="button" class="btn-ghost-sm hidden">恢复默认</button>
+                <div class="spacer"></div>
+                <button id="btn-cancel-gateway" type="button" class="btn-ghost-sm">取消</button>
+                <button id="btn-save-gateway" type="button" class="btn-primary-sm">保存</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card auth-card">
+            <form id="login-form" autocomplete="off">
+              <div class="form-group">
+                <label class="field-label" for="input-username">账号</label>
+                <div class="input-wrap">
+                  <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M5 19.5C5.6 15.9 8.4 14 12 14C15.6 14 18.4 15.9 19 19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <input id="input-username" type="text" class="text-input with-icon" placeholder="请输入账号" autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label" for="input-password">密码</label>
+                <div class="input-wrap">
+                  <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="5" y="10.5" width="14" height="9.5" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M8.5 10.5V7.8C8.5 5.87 10.07 4.3 12 4.3C13.93 4.3 15.5 5.87 15.5 7.8V10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <input id="input-password" type="password" class="text-input with-icon with-suffix" placeholder="请输入密码" autocomplete="off">
+                  <button id="btn-toggle-pass" type="button" class="icon-suffix-btn" title="显示或隐藏密码" aria-label="显示或隐藏密码" aria-pressed="false">
+                    <svg id="icon-eye-open" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <path d="M2.5 12C4.6 7.8 8 5.8 12 5.8C16 5.8 19.4 7.8 21.5 12C19.4 16.2 16 18.2 12 18.2C8 18.2 4.6 16.2 2.5 12Z" stroke="currentColor" stroke-width="1.75"/>
+                      <circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.75"/>
+                    </svg>
+                    <svg id="icon-eye-closed" aria-hidden="true" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <path d="M3 3L21 21" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                      <path d="M10.4 6C10.9 5.9 11.4 5.8 12 5.8C16 5.8 19.4 7.8 21.5 12C20.7 13.6 19.6 14.9 18.3 15.9M14.7 17.7C13.8 18 12.9 18.2 12 18.2C8 18.2 4.6 16.2 2.5 12C3.5 10.1 4.9 8.6 6.6 7.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div id="password-hint" class="inline-hint-info hidden" role="status"></div>
+              </div>
+
+              <div class="checkbox-row">
+                <label class="checkbox-item">
+                  <input id="chk-remember-pass" type="checkbox">
+                  <span id="remember-pass-label">记住密码</span>
+                </label>
+                <label class="checkbox-item">
+                  <input id="chk-auto-login" type="checkbox">
+                  <span>自动登录</span>
+                </label>
+              </div>
+
+              <div id="login-error" class="alert-banner hidden" role="alert">
+                <svg class="alert-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M12 7.6V12.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="12" cy="15.8" r="1" fill="currentColor"/>
+                </svg>
+                <div class="alert-body">
+                  <div id="login-error-text" class="alert-text"></div>
+                  <button id="btn-inline-elevate" type="button" class="btn-inline-elevate hidden">提权重启</button>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button id="btn-connect" type="submit" class="btn-primary">
+                  <span id="connect-spinner" class="spinner hidden" aria-hidden="true"></span>
+                  <span id="btn-connect-text">连接</span>
+                </button>
+                <button id="btn-cancel-connect" type="button" class="btn-cancel hidden">取消</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+
+      <footer class="dock-footer">
+        <div id="env-bar" class="env-bar env-ok">
+          <div class="env-text-wrap">
+            <svg id="env-icon-ok" class="env-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L5 6V11.8C5 16.2 8 19.9 12 21C16 19.9 19 16.2 19 11.8V6L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M9.2 12.1L11.1 14L15 10.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg id="env-icon-warn" class="env-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3.5L21 19.5H3L12 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 9.5V13.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="16.6" r="0.9" fill="currentColor"/>
+            </svg>
+            <span id="env-summary" class="env-summary">正在检测运行环境...</span>
+          </div>
+          <button id="btn-elevate" type="button" class="btn-elevate hidden">提权重启</button>
+        </div>
+
+        <div class="utility-bar">
+          <button id="btn-open-logs" type="button" class="log-toggle-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6H20M4 12H16M4 18H12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>连接日志</span>
+            <span id="login-log-count" class="count-pill">0</span>
+          </button>
+          <div class="utility-actions utility-actions-right">
+            <button id="btn-open-env" type="button" class="log-toggle-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.75"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span>设置</span>
+            </button>
+            <span class="utility-sep" aria-hidden="true"></span>
+            <span id="login-version" class="version-label">v1.0.0</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Connected Telemetry View -->
+    <div id="view-connected" class="view hidden">
+      <header class="hero hero-connected">
+        <div class="hero-top">
+          <div class="brand-lockup">
+            <div class="brand-badge badge-connected" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2.5L4.5 5.6V11.8C4.5 16.55 7.72 20.66 12 22C16.28 20.66 19.5 16.55 19.5 11.8V5.6L12 2.5Z" stroke="#86EFAC" stroke-width="1.75" stroke-linejoin="round"/>
+                <path d="M8.8 12.2L11 14.4L15.4 9.8" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="brand-meta">
+              <h1 id="conn-profile-title" class="brand-title">安全接入</h1>
+              <div id="conn-protocol-spec" class="protocol-spec spec-online">TLS 1.3 · AES-256-GCM</div>
+            </div>
+          </div>
+          <span id="conn-status-pill" class="status-pill pill-online">
+            <span id="conn-status-dot" class="status-dot dot-online"></span>
+            <span id="conn-status-text">已连接</span>
+          </span>
+        </div>
+
+        <div class="timer-strip">
+          <div class="timer-block">
+            <div class="timer-caption">在线时长</div>
+            <div id="conn-duration" class="timer-value">00:00:00</div>
+          </div>
+          <div class="session-identity">
+            <span class="identity-label">当前账号</span>
+            <span id="conn-username" class="identity-user">—</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-body connected-body">
+        <div id="reconnect-banner" class="reconnect-banner hidden" role="status">
+          <span class="reconnect-spinner" aria-hidden="true"></span>
+          <span id="reconnect-banner-text" class="reconnect-banner-text">连接中断，正在自动重连...</span>
+        </div>
+
+        <div id="dns-warning-banner" class="dns-warning-banner hidden" role="alert">
+          <svg class="dns-warning-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3.5L21 19.5H3L12 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 9.5V13.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="16.6" r="0.9" fill="currentColor"/>
+          </svg>
+          <span id="dns-warning-banner-text" class="dns-warning-banner-text"></span>
+        </div>
+
+        <section class="telemetry-grid">
+          <div class="card stat-card stat-card-compact">
+            <div class="stat-head">
+              <span class="stat-label">虚拟 IP</span>
+              <button id="btn-copy-ip" type="button" class="copy-btn" title="复制虚拟 IP">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M5 15H4.5C3.67 15 3 14.33 3 13.5V4.5C3 3.67 3.67 3 4.5 3H13.5C14.33 3 15 3.67 15 4.5V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span id="copy-ip-text">复制</span>
+              </button>
+            </div>
+            <div id="stat-vip" class="stat-value mono-strong">—</div>
+          </div>
+
+          <div class="card stat-card stat-card-compact">
+            <div class="stat-head">
+              <span class="stat-label">接入网关</span>
+              <span id="stat-proto" class="proto-badge">UDP</span>
+            </div>
+            <div id="stat-gateway" class="stat-value mono-ellipsis" title="">—</div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-head">
+              <span class="stat-label">下行速率</span>
+              <svg class="dir-icon dir-down" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4V19M12 19L6.5 13.5M12 19L17.5 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div id="stat-rx-rate" class="stat-value mono-strong">0 B/s</div>
+            <div id="stat-rx-total" class="stat-sub">累计 0 B</div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-head">
+              <span class="stat-label">上行速率</span>
+              <svg class="dir-icon dir-up" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 20V5M12 5L6.5 10.5M12 5L17.5 10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div id="stat-tx-rate" class="stat-value mono-strong">0 B/s</div>
+            <div id="stat-tx-total" class="stat-sub">累计 0 B</div>
+          </div>
+        </section>
+
+        <section id="pushed-net-bar" class="card pushed-net-bar hidden" aria-label="推送网络策略">
+          <div id="pushed-dns-row" class="pushed-net-row hidden">
+            <span class="pushed-net-label">DNS</span>
+            <div id="pushed-dns-val" class="pushed-net-val"></div>
+          </div>
+          <div id="pushed-routes-row" class="pushed-net-row hidden">
+            <span class="pushed-net-label">内网路由</span>
+            <div id="pushed-routes-val" class="pushed-net-val"></div>
+          </div>
+        </section>
+
+        <section class="diag-panel">
+          <div class="diag-header">
+            <div class="diag-title-group">
+              <span class="diag-title">连接日志</span>
+              <span id="conn-log-count" class="diag-count">0</span>
+            </div>
+            <div class="diag-actions">
+              <button id="btn-copy-logs-inline" type="button" class="diag-btn">复制</button>
+              <button id="btn-expand-logs" type="button" class="diag-btn">展开</button>
+            </div>
+          </div>
+          <div class="log-scroll-wrap">
+            <div id="conn-log-preview" class="diag-body" role="log" aria-live="polite"></div>
+            <button id="btn-preview-jump-bottom" type="button" class="log-jump-bottom hidden" aria-label="滚动到最新日志">&darr; 回到底部</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="connected-footer">
+        <div class="connected-action-bar">
+          <div id="disconnect-confirm-bar" class="confirm-bar hidden" role="alertdialog" aria-label="确认断开连接">
+            <span class="confirm-bar-text">确认断开当前连接？</span>
+            <div class="confirm-bar-actions">
+              <button id="btn-cancel-disconnect-confirm" type="button" class="btn-ghost-sm">取消</button>
+              <button id="btn-confirm-disconnect" type="button" class="btn-danger-sm">确认断开</button>
+            </div>
+          </div>
+          <button id="btn-disconnect" type="button" class="btn-danger-outline">断开连接</button>
+        </div>
+        <div class="utility-bar">
+          <span id="tray-hint" class="tray-hint">关闭窗口后将在托盘保持连接</span>
+          <div class="utility-actions utility-actions-right">
+            <button id="btn-conn-open-env" type="button" class="log-toggle-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.75"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span>设置</span>
+            </button>
+            <span class="utility-sep" aria-hidden="true"></span>
+            <span id="conn-version" class="version-label">v1.0.0</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Slide-up Diagnostic Log Drawer -->
+    <div id="log-drawer-backdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="log-drawer-title">
+      <div class="log-drawer">
+        <div class="drawer-header">
+          <h2 id="log-drawer-title" class="drawer-title">连接日志</h2>
+          <div class="drawer-actions">
+            <button id="btn-copy-logs-drawer" type="button" class="diag-btn">复制</button>
+            <button id="btn-clear-logs" type="button" class="diag-btn">清空</button>
+            <button id="btn-close-drawer" type="button" class="diag-btn diag-btn-close">关闭</button>
+          </div>
+        </div>
+        <div class="log-scroll-wrap">
+          <div id="drawer-log-list" class="drawer-body" role="log" aria-live="polite"></div>
+          <button id="btn-drawer-jump-bottom" type="button" class="log-jump-bottom hidden" aria-label="滚动到最新日志">&darr; 回到底部</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide-up Settings & Uninstall Drawer -->
+    <div id="env-drawer-backdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="env-drawer-title">
+      <div class="env-drawer">
+        <div class="env-drawer-header">
+          <h2 id="env-drawer-title" class="env-drawer-title">设置</h2>
+          <div class="drawer-actions">
+            <button id="btn-refresh-env" type="button" class="btn-ghost-sm">刷新</button>
+            <button id="btn-close-env-drawer" type="button" class="btn-ghost-sm">关闭</button>
+          </div>
+        </div>
+
+        <div class="env-drawer-body">
+          <div id="env-elevate-banner" class="env-elevate-banner hidden">
+            <div id="env-elevate-text" class="env-elevate-text">管理开机自启或卸载虚拟网卡需要管理员权限。</div>
+            <button id="btn-env-elevate" type="button" class="btn-elevate-solid hidden">提权重启</button>
+          </div>
+
+          <div class="env-status-list">
+            <div id="env-autostart-card" class="env-item">
+              <div class="env-item-head">
+                <div class="env-item-title-group">
+                  <span class="env-item-label">开机自启</span>
+                  <span id="env-autostart-badge" class="env-badge badge-neutral">检测中</span>
+                </div>
+                <button id="btn-autostart-toggle" type="button" class="autostart-switch" role="switch" aria-checked="false" aria-label="开机自启">
+                  <span class="autostart-switch-thumb" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div id="env-autostart-summary" class="env-item-desc">正在检查开机自启状态...</div>
+            </div>
+
+            <div class="env-summary-card">
+              <div class="env-summary-row">
+                <div class="env-item-head">
+                  <span class="env-item-label">网卡驱动</span>
+                  <span id="env-driver-badge" class="env-badge badge-neutral">检测中</span>
+                </div>
+                <div id="env-driver-summary" class="env-item-desc">正在检查驱动状态...</div>
+              </div>
+
+              <div class="env-summary-row">
+                <div class="env-item-head">
+                  <span class="env-item-label">虚拟网卡</span>
+                  <span id="env-adapter-badge" class="env-badge badge-neutral">检测中</span>
+                </div>
+                <div id="env-adapter-summary" class="env-item-desc">正在检查虚拟网卡状态...</div>
+              </div>
+
+              <div class="env-summary-row">
+                <div class="env-item-head">
+                  <div class="env-item-title-group">
+                    <span class="env-item-label">本机记录</span>
+                    <span id="env-vault-badge" class="env-badge badge-neutral">检测中</span>
+                  </div>
+                  <button id="btn-clear-saved-creds" type="button" class="btn-clear-records hidden">清除记录</button>
+                </div>
+                <div id="env-vault-summary" class="env-item-desc">正在检查账号与网关记录...</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="env-confirm-box" class="env-confirm-box hidden" role="alertdialog" aria-label="确认卸载操作">
+            <div id="env-confirm-title" class="env-confirm-title">确认卸载并清理本机数据？</div>
+            <div id="env-confirm-desc" class="env-confirm-desc"></div>
+            <div class="env-confirm-actions">
+              <button id="btn-env-confirm-cancel" type="button" class="btn-ghost-sm">取消</button>
+              <button id="btn-env-confirm-run" type="button" class="btn-danger-sm">确认卸载</button>
+            </div>
+          </div>
+
+          <div id="env-error-box" class="alert-banner hidden" role="alert">
+            <div class="alert-body">
+              <div id="env-error-text" class="alert-text"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="env-drawer-footer env-drawer-footer-single">
+          <button id="btn-cleanup-purge" type="button" class="btn-env-danger" disabled>卸载并清理本机数据</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

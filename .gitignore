@@ -1,0 +1,12 @@
+build/
+data/
+dist/data/
+*.tmp
+*.syso
+*.out
+*.exe~
+/enterprise-vpn-server
+/enterprise-vpn-server.exe
+/enterprise-vpn-client
+/enterprise-vpn-client.exe
+

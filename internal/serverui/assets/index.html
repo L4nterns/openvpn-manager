@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>安全接入管理平台</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="sidebar-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <path d="M14 2.5L23.5 5.8V13.4C23.5 19.2 19.4 23.6 14 25.5C8.6 23.6 4.5 19.2 4.5 13.4V5.8L14 2.5Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 8.2L19.2 13.4L14 18.6L8.8 13.4L14 8.2Z" stroke="#9BC4FF" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="14" cy="13.4" r="2.1" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title" id="sidebar-product-name">安全接入管理平台</div>
+          <span class="brand-version mono" id="sidebar-version">v1.0.0</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-module="overview" aria-current="page">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="6" height="6" rx="1"/>
+            <rect x="11" y="3" width="6" height="6" rx="1"/>
+            <rect x="3" y="11" width="6" height="6" rx="1"/>
+            <rect x="11" y="11" width="6" height="6" rx="1"/>
+          </svg>
+          <span>运行总览</span>
+        </button>
+        <button type="button" class="nav-item" data-module="network">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="4.5" r="2.2"/>
+            <circle cx="4.5" cy="15.2" r="2.2"/>
+            <circle cx="15.5" cy="15.2" r="2.2"/>
+            <path d="M10 6.7V10.5M10 10.5L5.8 13.4M10 10.5L14.2 13.4"/>
+          </svg>
+          <span>网络与服务</span>
+        </button>
+        <button type="button" class="nav-item" data-module="accounts">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="6.5" r="3"/>
+            <path d="M2.8 16.2C3.3 13.4 5.4 11.8 8 11.8C10.6 11.8 12.7 13.4 13.2 16.2"/>
+            <path d="M14 7.5L17 8.8V11.8C17 14 15.7 15.6 14 16.4C12.3 15.6 11 14 11 11.8V8.8L14 7.5Z"/>
+          </svg>
+          <span>账号管理</span>
+        </button>
+        <button type="button" class="nav-item" data-module="distribution">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2.5L16.5 6.2V13.8L10 17.5L3.5 13.8V6.2L10 2.5Z"/>
+            <path d="M3.5 6.2L10 10L16.5 6.2"/>
+            <path d="M10 10V17.5"/>
+          </svg>
+          <span>客户端分发</span>
+        </button>
+        <button type="button" class="nav-item" data-module="sessions">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/>
+            <path d="M6 8L8.5 10L6 12"/>
+            <path d="M10.5 12H14"/>
+          </svg>
+          <span>会话与日志</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="env-card">
+          <div class="env-row">
+            <span class="env-label">系统</span>
+            <span class="env-value" id="sidebar-os">-</span>
+          </div>
+          <div class="env-row">
+            <div class="env-label-row">
+              <span class="env-label">数据目录</span>
+              <button type="button" class="env-copy-btn" id="btn-copy-datadir" title="复制数据目录路径">复制</button>
+            </div>
+            <span class="env-value env-selectable mono" id="sidebar-datadir" title="">-</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="module-heading" id="topbar-title">运行总览</h1>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <div class="status-indicators" id="topbar-indicators">
+            <button type="button" class="indicator-item indicator-btn" id="ind-btn-pki" data-goto="network" title="查看 CA 与服务端证书状态" aria-label="证书">
+              <span class="status-dot dot-neutral" id="ind-pki-dot" aria-hidden="true"></span>
+              <span class="indicator-label">证书</span>
+              <span class="indicator-val" id="ind-pki-val">-</span>
+            </button>
+            <button type="button" class="indicator-item indicator-btn" id="ind-btn-service" data-goto="network" title="查看服务运行状态与环境" aria-label="服务">
+              <span class="status-dot dot-neutral" id="ind-service-dot" aria-hidden="true"></span>
+              <span class="indicator-label">服务</span>
+              <span class="indicator-val" id="ind-service-val">-</span>
+            </button>
+            <button type="button" class="indicator-item indicator-btn" id="ind-btn-listen" data-goto="network" title="查看或修改监听协议与端口" aria-label="监听">
+              <span class="status-dot dot-neutral" id="ind-listen-dot" aria-hidden="true"></span>
+              <span class="indicator-label">监听</span>
+              <span class="indicator-val mono" id="ind-listen-val">-</span>
+            </button>
+            <button type="button" class="indicator-item indicator-btn" id="ind-btn-mgmt" data-goto="sessions" title="查看在线会话与管理通道状态" aria-label="通道">
+              <span class="status-dot dot-neutral" id="ind-mgmt-dot" aria-hidden="true"></span>
+              <span class="indicator-label">通道</span>
+              <span class="indicator-val" id="ind-mgmt-val">-</span>
+            </button>
+          </div>
+        </div>
+        <div class="topbar-actions" id="topbar-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-svc-start" disabled>启动</button>
+          <button type="button" class="btn btn-default btn-sm" id="btn-svc-restart" disabled>重启</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="btn-svc-stop" disabled>停止</button>
+        </div>
+      </header>
+
+      <div class="privilege-bar hidden" id="privilege-bar" role="alert">
+        <div class="privilege-bar-content">
+          <svg class="banner-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2.8L18 16.5H2L10 2.8Z"/>
+            <path d="M10 8V11.8"/>
+            <circle cx="10" cy="14.2" r="0.6" fill="currentColor"/>
+          </svg>
+          <span id="privilege-bar-text">当前非管理员权限，管理与配置操作已锁定。</span>
+        </div>
+        <button type="button" class="btn btn-amber btn-sm" id="btn-elevate-admin">以管理员身份重启</button>
+      </div>
+
+      <main class="workspace" id="workspace">
+        <!-- 模块 1：运行总览 -->
+        <section class="module-panel active" id="panel-overview" data-panel="overview">
+          <div class="alerts-stack" id="overview-alerts" role="status" aria-live="polite"></div>
+
+          <!-- 开通 2 步向导（未完成基础部署或未建账号时自动展示） -->
+          <div class="card wizard-card hidden" id="overview-wizard">
+            <div class="card-header">
+              <div class="card-header-left">
+                <h2 class="card-title">开通向导</h2>
+                <span class="badge badge-blue" id="wizard-progress-badge">进行中</span>
+              </div>
+              <span class="muted-text">完成以下 2 步即可开始使用</span>
+            </div>
+            <div class="card-body">
+              <div class="wizard-steps" id="wizard-steps-list"></div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">证书有效期</span>
+                <span class="badge badge-neutral" id="kpi-pki-badge">-</span>
+              </div>
+              <div class="kpi-main mono" id="kpi-pki-main">-</div>
+              <div class="kpi-sub" id="kpi-pki-sub">-</div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">服务状态</span>
+                <span class="badge badge-neutral" id="kpi-service-badge">-</span>
+              </div>
+              <div class="kpi-main" id="kpi-service-main">-</div>
+              <div class="kpi-sub mono" id="kpi-service-sub" title="">-</div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">监听端口</span>
+                <span class="badge badge-neutral" id="kpi-dataplane-badge">-</span>
+              </div>
+              <div class="kpi-main mono" id="kpi-listen-main">-</div>
+              <div class="kpi-sub" id="kpi-listen-sub">-</div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">在线会话</span>
+                <span class="kpi-unit" id="kpi-sessions-ratio">在线 / 上限</span>
+              </div>
+              <div class="kpi-main mono" id="kpi-sessions-main">-</div>
+              <div class="kpi-sub mono" id="kpi-sessions-sub">-</div>
+            </div>
+          </div>
+
+          <div class="overview-split">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">生效配置</h2>
+                <button type="button" class="btn-link" data-goto="network">修改配置</button>
+              </div>
+              <div class="card-body no-pad">
+                <table class="kv-table" id="overview-config-table">
+                  <tbody>
+                    <tr><th>虚拟网段</th><td class="mono" id="ov-cfg-subnet">-</td></tr>
+                    <tr><th>静态池</th><td class="mono" id="ov-cfg-static">-</td></tr>
+                    <tr><th>动态池</th><td class="mono" id="ov-cfg-dynamic">-</td></tr>
+                    <tr><th>推送路由</th><td id="ov-cfg-routes">-</td></tr>
+                    <tr><th>节点子网</th><td id="ov-cfg-iroutes">-</td></tr>
+                    <tr><th>推送 DNS</th><td class="mono" id="ov-cfg-dns">-</td></tr>
+                    <tr><th>加密套件</th><td class="mono" id="ov-cfg-crypto">-</td></tr>
+                    <tr><th>会话策略</th><td id="ov-cfg-policy">-</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card overview-sessions-card">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <h2 class="card-title">在线终端</h2>
+                  <span class="count-pill mono" id="ov-online-pill">0</span>
+                </div>
+                <button type="button" class="btn-link" data-goto="sessions">全部会话</button>
+              </div>
+              <div class="card-body no-pad flex-grow">
+                <div class="table-wrap">
+                  <table class="data-table compact-table">
+                    <thead>
+                      <tr>
+                        <th>账号</th>
+                        <th>虚拟 IP</th>
+                        <th>来源地址</th>
+                        <th class="col-right">接收 / 发送</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ov-sessions-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card-footer between-bar">
+                <span class="muted-text" id="ov-account-summary">共 - 个账号</span>
+                <div class="inline-actions">
+                  <button type="button" class="btn btn-default btn-xs" data-goto="accounts">账号管理</button>
+                  <button type="button" class="btn btn-default btn-xs" data-goto="distribution">客户端分发</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 模块 2：网络与服务 -->
+        <section class="module-panel" id="panel-network" data-panel="network">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-header-left">
+                <h2 class="card-title">证书与密钥 (PKI)</h2>
+                <span class="badge badge-neutral" id="net-pki-badge">-</span>
+              </div>
+              <div class="inline-actions">
+                <button type="button" class="btn btn-default btn-sm" id="btn-pki-init">初始化 PKI</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-pki-renew" title="轮换服务端私钥并签发新证书，已分发客户端免重装">续签证书</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="pki-grid">
+                <div class="inset-box">
+                  <div class="inset-title">CA 根证书（10 年）</div>
+                  <dl class="meta-dl">
+                    <dt>主题</dt><dd class="mono" id="pki-ca-subject">-</dd>
+                    <dt>序列号</dt><dd class="mono" id="pki-ca-serial">-</dd>
+                    <dt>有效期</dt><dd class="mono" id="pki-ca-expiry">-</dd>
+                    <dt>通信密钥</dt><dd id="pki-ta-status">-</dd>
+                  </dl>
+                </div>
+                <div class="inset-box">
+                  <div class="inset-title">服务端证书（825 天）</div>
+                  <dl class="meta-dl">
+                    <dt>主题</dt><dd class="mono" id="pki-srv-subject">-</dd>
+                    <dt>序列号</dt><dd class="mono" id="pki-srv-serial">-</dd>
+                    <dt>有效期</dt><dd class="mono" id="pki-srv-range">-</dd>
+                    <dt>校验状态</dt><dd id="pki-srv-detail">-</dd>
+                  </dl>
+                </div>
+              </div>
+              <div class="field-hint mt-6">ECDSA P-256 · 服务端证书剩余 &le;30 天后台自动续签，已分发客户端免重装</div>
+              <div class="field-hint mt-6 hidden" id="pki-ca-expiry-notice" role="status"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-header-left">
+                <h2 class="card-title">网络与路由</h2>
+                <span class="badge badge-neutral hidden" id="net-draft-badge"></span>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="network-form" novalidate>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label class="field-label" for="net-port">监听端口</label>
+                    <input type="number" id="net-port" class="input mono" min="1" max="65535" step="1">
+                    <div class="field-hint">1–65535，不可占用 7505；修改后须同步放行防火墙与安全组</div>
+                  </div>
+
+                  <div class="form-field">
+                    <span class="field-label" id="net-proto-label">传输协议</span>
+                    <div class="segmented" id="net-proto-group" role="group" aria-labelledby="net-proto-label">
+                      <button type="button" class="seg-btn active" data-proto="udp" aria-pressed="true">UDP（推荐）</button>
+                      <button type="button" class="seg-btn" data-proto="tcp" aria-pressed="false">TCP（兼容受限网络）</button>
+                    </div>
+                    <div class="field-hint">常规场景优先 UDP；仅受限网络禁 UDP 时改用 TCP</div>
+                  </div>
+
+                  <div class="form-field span-2">
+                    <label class="field-label" for="net-vpn-network">VPN 虚拟网段</label>
+                    <input type="text" id="net-vpn-network" class="input mono" placeholder="IPv4 /16 ~ /24，如 10.8.0.0/24">
+                    <div class="pool-preview-strip" id="pool-preview-strip">
+                      <div class="pool-cell">
+                        <span class="pool-label">网关 IP</span>
+                        <span class="pool-val mono" id="pool-gw">-</span>
+                      </div>
+                      <div class="pool-cell">
+                        <span class="pool-label">静态池</span>
+                        <span class="pool-val mono" id="pool-static">-</span>
+                      </div>
+                      <div class="pool-cell">
+                        <span class="pool-label">动态池</span>
+                        <span class="pool-val mono" id="pool-dynamic">-</span>
+                      </div>
+                      <div class="pool-cell">
+                        <span class="pool-label">可用地址数</span>
+                        <span class="pool-val mono" id="pool-cap">-</span>
+                      </div>
+                    </div>
+                    <div class="field-error hidden" id="pool-preview-error" role="alert"></div>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label" for="net-push-routes">推送内网路由</label>
+                    <input type="text" id="net-push-routes" class="input mono" placeholder="逗号或空格分隔，如 192.168.20.0/24, 172.16.40.0/22">
+                    <div class="field-hint">允许终端访问的内网网段；留空且未开启全局转发时，仅可访问 VPN 网段</div>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label">全局流量转发</label>
+                    <label class="switch-row">
+                      <input type="checkbox" id="net-redirect-gw" class="switch-input">
+                      <span class="switch-track"></span>
+                      <span class="switch-text">将终端全部流量经本服务器出口转发</span>
+                    </label>
+                    <div class="field-hint" id="net-redirect-gw-hint">开启后须配置服务器 NAT 转发规则（见「防火墙命令」）；配置 DNS 后自动阻止本地 DNS 泄漏。</div>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label" for="net-dns-servers">推送内网 DNS</label>
+                    <input type="text" id="net-dns-servers" class="input mono" placeholder="最多 4 个 IPv4，如 192.168.20.53, 172.16.40.10">
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label" for="net-dns-domain">DNS 搜索域</label>
+                    <input type="text" id="net-dns-domain" class="input mono" placeholder="可选，如 corp.internal">
+                  </div>
+                </div>
+
+                <div class="accordion" id="net-advanced-accordion">
+                  <button type="button" class="accordion-header" id="btn-toggle-advanced" aria-expanded="false" aria-controls="net-advanced-body">
+                    <div class="accordion-title-wrap">
+                      <svg class="chevron-icon" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 4L10 8L6 12"/>
+                      </svg>
+                      <span>高级设置</span>
+                    </div>
+                    <div class="accordion-summary" id="net-advanced-summary"></div>
+                  </button>
+                  <div class="accordion-body hidden" id="net-advanced-body">
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label class="field-label" for="net-bind-ip">绑定监听 IP</label>
+                        <input type="text" id="net-bind-ip" class="input mono" placeholder="留空则监听全部网卡">
+                      </div>
+
+                      <div class="form-field">
+                        <label class="field-label" for="net-mssfix">数据包分片上限 (mssfix)</label>
+                        <input type="number" id="net-mssfix" class="input mono" min="0" max="1472" step="1">
+                        <div class="field-hint" id="net-mssfix-hint">默认 1400；填 0 关闭或 1200–1472，避免公网分片丢包</div>
+                      </div>
+
+                      <div class="form-field">
+                        <label class="field-label" for="net-max-clients">最大并发连接数</label>
+                        <input type="number" id="net-max-clients" class="input mono" min="1" max="4096" step="1">
+                        <div class="field-hint" id="net-max-clients-hint">受当前 VPN 网段容量限制</div>
+                      </div>
+
+                      <div class="form-field">
+                        <label class="field-label" for="net-auth-token">免重登令牌有效期（小时）</label>
+                        <input type="number" id="net-auth-token" class="input mono" min="1" max="168" step="1">
+                        <div class="field-hint">1–168 小时，有效期内密钥重协商无需重新输入密码</div>
+                      </div>
+
+                      <div class="form-field">
+                        <label class="field-label" for="net-verb">日志级别</label>
+                        <select id="net-verb" class="input">
+                          <option value="1">1 - 仅错误</option>
+                          <option value="2">2 - 基础信息</option>
+                          <option value="3">3 - 标准（默认）</option>
+                          <option value="4">4 - 详细诊断</option>
+                        </select>
+                      </div>
+
+                      <div class="form-field">
+                        <label class="field-label">同账号多端在线</label>
+                        <label class="switch-row">
+                          <input type="checkbox" id="net-dup-cn" class="switch-input">
+                          <span class="switch-track"></span>
+                          <span class="switch-text">允许同一账号在多台设备同时连接</span>
+                        </label>
+                      </div>
+
+                      <div class="form-field span-2">
+                        <label class="field-label">终端间互访</label>
+                        <label class="switch-row">
+                          <input type="checkbox" id="net-c2c" class="switch-input">
+                          <span class="switch-track"></span>
+                          <span class="switch-text">允许已连接终端之间直接互访</span>
+                        </label>
+                        <div class="c2c-notice" id="net-c2c-notice">需宿主机开启 IPv4 转发并在防火墙放行虚拟网段内部互访规则。</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="action-bar">
+                  <div class="inline-actions">
+                    <button type="submit" class="btn btn-primary" id="btn-net-apply" disabled>应用配置</button>
+                    <button type="button" class="btn btn-default" id="btn-net-reset" disabled>还原</button>
+                  </div>
+                  <button type="button" class="btn btn-default" id="btn-net-firewall">防火墙命令</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- 运行环境与数据管理卡片 -->
+          <div class="card" id="net-lifecycle-card">
+            <div class="card-header">
+              <div class="card-header-left">
+                <h2 class="card-title">运行环境与数据管理</h2>
+                <span class="badge badge-neutral mono" id="net-svc-name-badge">-</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="env-status-strip" id="net-env-strip">
+                <div class="env-strip-cell">
+                  <span class="env-strip-label">系统服务</span>
+                  <span class="env-strip-val-row">
+                    <span class="status-dot dot-neutral" id="env-strip-service-dot" aria-hidden="true"></span>
+                    <span class="env-strip-val" id="env-strip-service">-</span>
+                  </span>
+                </div>
+                <div class="env-strip-cell">
+                  <span class="env-strip-label">核心引擎</span>
+                  <span class="env-strip-val mono" id="env-strip-engine">-</span>
+                </div>
+                <div class="env-strip-cell">
+                  <span class="env-strip-label">虚拟网卡</span>
+                  <span class="env-strip-val mono" id="env-strip-adapter">-</span>
+                </div>
+                <div class="env-strip-cell">
+                  <span class="env-strip-label">网卡驱动</span>
+                  <span class="env-strip-val" id="env-strip-driver">-</span>
+                </div>
+              </div>
+
+              <div class="lifecycle-rows">
+                <div class="lifecycle-row">
+                  <div class="lifecycle-info">
+                    <div class="lifecycle-title">开机自启</div>
+                    <div class="field-hint">服务器重启后自动启动后台服务，无需打开管理窗口。</div>
+                  </div>
+                  <label class="switch-row switch-compact" id="net-autostart-wrap">
+                    <input type="checkbox" id="net-autostart-toggle" class="switch-input">
+                    <span class="switch-track"></span>
+                    <span class="switch-text" id="net-autostart-label">未部署</span>
+                  </label>
+                </div>
+
+                <div class="lifecycle-divider"></div>
+
+                <div class="lifecycle-row">
+                  <div class="lifecycle-info">
+                    <div class="lifecycle-title">数据备份与迁移</div>
+                    <div class="field-hint">导出或恢复包含 CA 私钥、服务端证书、账号表与配置的标准 .zip 备份包，请妥善离线保管。</div>
+                  </div>
+                  <div class="inline-actions">
+                    <button type="button" class="btn btn-default btn-sm" id="btn-backup-export">导出备份</button>
+                    <button type="button" class="btn btn-default btn-sm" id="btn-backup-import">导入恢复</button>
+                    <input type="file" id="input-backup-file" accept=".zip" class="hidden">
+                  </div>
+                </div>
+
+                <div class="lifecycle-divider"></div>
+
+                <div class="lifecycle-row">
+                  <div class="lifecycle-info">
+                    <div class="lifecycle-title">彻底卸载与清理</div>
+                    <div class="field-hint" id="net-uninstall-hint">停止并注销系统服务，清理运行引擎、虚拟网卡及全部服务端数据。</div>
+                  </div>
+                  <div class="inline-actions">
+                    <button type="button" class="btn btn-danger btn-sm" id="btn-uninstall-purge">彻底卸载并清空数据</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">操作记录</h2>
+              <div class="inline-actions">
+                <button type="button" class="btn btn-default btn-xs" id="btn-oplog-copy">复制</button>
+                <button type="button" class="btn btn-default btn-xs" id="btn-oplog-refresh">刷新</button>
+              </div>
+            </div>
+            <div class="card-body no-pad">
+              <div class="terminal-wrap">
+                <div class="terminal-box" id="net-op-logs" role="log" aria-live="polite"></div>
+                <button type="button" class="log-jump-bottom hidden" id="btn-oplog-jump-bottom" aria-label="滚动到最新操作记录">&darr; 回到底部</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 模块 3：账号管理 -->
+        <section class="module-panel" id="panel-accounts" data-panel="accounts">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div class="search-box">
+                  <svg class="search-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+                    <circle cx="9" cy="9" r="5.5"/>
+                    <path d="M13.5 13.5L17 17"/>
+                  </svg>
+                  <input type="text" id="acct-search" class="input search-input" placeholder="搜索账号、固定 IP 或子网" aria-label="搜索账号、固定 IP 或子网">
+                  <button type="button" class="input-clear-btn hidden" id="btn-acct-search-clear" title="清空搜索 (Esc)" aria-label="清空账号搜索">&times;</button>
+                </div>
+                <div class="filter-pills" id="acct-filters" role="tablist" aria-label="账号状态筛选">
+                  <button type="button" class="pill active" role="tab" aria-selected="true" data-filter="all">全部 <span class="mono" id="cnt-all">0</span></button>
+                  <button type="button" class="pill" role="tab" aria-selected="false" data-filter="enabled">启用 <span class="mono" id="cnt-enabled">0</span></button>
+                  <button type="button" class="pill" role="tab" aria-selected="false" data-filter="disabled">禁用 <span class="mono" id="cnt-disabled">0</span></button>
+                  <button type="button" class="pill" role="tab" aria-selected="false" data-filter="expired">过期 <span class="mono" id="cnt-expired">0</span></button>
+                </div>
+              </div>
+              <div class="toolbar-right">
+                <span class="muted-text mono" id="acct-visible-count">共 0 条</span>
+                <button type="button" class="btn btn-default btn-sm" id="btn-acct-refresh">刷新</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-acct-create">新建账号</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>账号</th>
+                    <th>状态</th>
+                    <th>虚拟 IP</th>
+                    <th>节点子网</th>
+                    <th>有效期</th>
+                    <th class="col-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="acct-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 模块 4：客户端分发 -->
+        <section class="module-panel" id="panel-distribution" data-panel="distribution">
+          <div class="alerts-stack" id="dist-blockers" role="status" aria-live="polite"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">连接参数</h2>
+              <span class="muted-text mono" id="dist-endpoint-preview">-</span>
+            </div>
+            <div class="card-body">
+              <form id="dist-settings-form" class="settings-grid">
+                <div class="form-field">
+                  <label class="field-label" for="dist-public-host">默认连接地址（公网 IP 或域名，可选）</label>
+                  <input type="text" id="dist-public-host" class="input mono" placeholder="可选；留空则由客户端首次连接时填写">
+                  <div class="field-hint">Windows / Linux / macOS 单文件客户端可留空导出；.ovpn 须填写</div>
+                </div>
+                <div class="form-field">
+                  <label class="field-label" for="dist-profile-name">配置标识名</label>
+                  <input type="text" id="dist-profile-name" class="input mono" placeholder="默认 corp-vpn" required>
+                  <div class="field-hint">支持中文、字母、数字及 ._-，用作窗口标题与导出文件名</div>
+                </div>
+                <div class="form-field form-field-action">
+                  <button type="submit" class="btn btn-primary" id="btn-save-settings">保存</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="section-heading-row">
+            <h2 class="section-title">单文件客户端</h2>
+            <span class="muted-text" id="dist-artifact-hint">已内置证书、连接配置与离线引擎，下载即用</span>
+          </div>
+
+          <div class="artifact-grid artifact-grid-3">
+            <div class="card artifact-card">
+              <div class="artifact-top">
+                <div class="artifact-meta">
+                  <h3 class="artifact-title">Windows 客户端</h3>
+                  <span class="tag tag-blue mono">windows/amd64 · .exe</span>
+                </div>
+                <p class="artifact-desc">适用于 Windows 10/11 及 Server (64 位)，内置 OpenVPN 2.7.10 与官方驱动，支持桌面、命令行与 Windows 服务。</p>
+              </div>
+              <div class="artifact-bottom">
+                <span class="artifact-file mono" id="art-file-win">enterprise-vpn-client-corp-vpn-windows-amd64.exe</span>
+                <button type="button" class="btn btn-primary btn-sm" data-export="windows_exe" id="btn-export-win">导出 Windows 客户端</button>
+              </div>
+            </div>
+
+            <div class="card artifact-card">
+              <div class="artifact-top">
+                <div class="artifact-meta">
+                  <h3 class="artifact-title">Linux 客户端</h3>
+                  <span class="tag tag-blue mono">linux/amd64 · 静态内嵌</span>
+                </div>
+                <p class="artifact-desc">适用于 Linux x86_64，内置独立 OpenVPN 2.7.10 引擎，支持桌面、命令行与 systemd 服务。</p>
+              </div>
+              <div class="artifact-bottom">
+                <span class="artifact-file mono" id="art-file-linux">enterprise-vpn-client-corp-vpn-linux-amd64</span>
+                <button type="button" class="btn btn-primary btn-sm" data-export="linux_bin" id="btn-export-linux">导出 Linux 客户端</button>
+              </div>
+            </div>
+
+            <div class="card artifact-card">
+              <div class="artifact-top">
+                <div class="artifact-meta">
+                  <h3 class="artifact-title">macOS 客户端</h3>
+                  <span class="tag tag-blue mono">darwin/arm64 · Apple Silicon</span>
+                </div>
+                <p class="artifact-desc">适用于 Apple Silicon (macOS 12+)，内置 OpenVPN 2.7.10，支持桌面、命令行与 launchd 服务。</p>
+              </div>
+              <div class="artifact-bottom">
+                <span class="artifact-file mono" id="art-file-darwin">enterprise-vpn-client-corp-vpn-darwin-arm64</span>
+                <button type="button" class="btn btn-primary btn-sm" data-export="darwin_bin" id="btn-export-darwin">导出 macOS 客户端</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card compat-card">
+            <div class="compat-left">
+              <div class="compat-title-row">
+                <h3 class="artifact-title">其他平台标准配置 (.ovpn)</h3>
+                <span class="tag tag-neutral">iOS / Android / Intel Mac</span>
+              </div>
+              <p class="artifact-desc">适用于第三方 OpenVPN 客户端导入；导出前须先填写默认连接地址。</p>
+            </div>
+            <div class="compat-right compat-right-stack">
+              <span class="artifact-file mono" id="art-file-ovpn">corp-vpn.ovpn</span>
+              <button type="button" class="btn btn-default btn-sm" data-export="client_ovpn" id="btn-export-ovpn">导出 .ovpn 配置</button>
+            </div>
+          </div>
+
+          <div class="card deploy-guide-card">
+            <div class="card-header">
+              <h2 class="card-title">服务器后台服务部署</h2>
+              <span class="muted-text">使用导出的对应平台客户端执行</span>
+            </div>
+            <div class="card-body">
+              <div class="deploy-cmd-grid deploy-cmd-grid-3">
+                <div class="deploy-cmd-box">
+                  <div class="deploy-cmd-head">
+                    <span class="deploy-cmd-label">Windows (管理员 PowerShell)</span>
+                    <button type="button" class="btn btn-default btn-xs" id="btn-copy-win-svc-cmd">复制</button>
+                  </div>
+                  <code class="deploy-cmd-code mono" id="dist-svc-cmd-win">Start-Process -Wait -NoNewWindow -FilePath ".\&lt;客户端文件名&gt;" -ArgumentList "service","install","--user","&lt;账号&gt;"</code>
+                </div>
+                <div class="deploy-cmd-box">
+                  <div class="deploy-cmd-head">
+                    <span class="deploy-cmd-label">Linux (systemd)</span>
+                    <button type="button" class="btn btn-default btn-xs" id="btn-copy-linux-svc-cmd">复制</button>
+                  </div>
+                  <code class="deploy-cmd-code mono" id="dist-svc-cmd-linux">sudo ./&lt;客户端文件名&gt; service install --user &lt;账号&gt;</code>
+                </div>
+                <div class="deploy-cmd-box">
+                  <div class="deploy-cmd-head">
+                    <span class="deploy-cmd-label">macOS (launchd)</span>
+                    <button type="button" class="btn btn-default btn-xs" id="btn-copy-darwin-svc-cmd">复制</button>
+                  </div>
+                  <code class="deploy-cmd-code mono" id="dist-svc-cmd-darwin">chmod +x ./&lt;客户端文件名&gt; &amp;&amp; sudo ./&lt;客户端文件名&gt; service install --user &lt;账号&gt;</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 模块 5：会话与日志 -->
+        <section class="module-panel" id="panel-sessions" data-panel="sessions">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-header-left">
+                <h2 class="card-title">在线会话</h2>
+                <span class="count-pill mono" id="sess-count-pill">0</span>
+              </div>
+              <div class="inline-actions">
+                <label class="switch-row switch-compact">
+                  <input type="checkbox" id="sess-auto-refresh" class="switch-input" checked>
+                  <span class="switch-track"></span>
+                  <span class="switch-text">自动刷新 (5s)</span>
+                </label>
+                <button type="button" class="btn btn-default btn-sm" id="btn-sess-refresh">刷新</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>账号</th>
+                    <th>虚拟 IP</th>
+                    <th>来源地址</th>
+                    <th>接入时间</th>
+                    <th class="col-right">接收 / 发送</th>
+                    <th class="col-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="sess-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card log-card">
+            <div class="card-header">
+              <div class="card-header-left">
+                <h2 class="card-title">运行日志</h2>
+                <span class="tag tag-neutral">最新 300 行</span>
+                <span class="muted-text mono" id="log-path-label">-</span>
+              </div>
+              <div class="inline-actions">
+                <div class="filter-input-box">
+                  <input type="text" id="log-filter-input" class="input input-sm mono log-filter" placeholder="过滤关键字" aria-label="过滤运行日志关键字">
+                  <button type="button" class="input-clear-btn hidden" id="btn-log-filter-clear" title="清空过滤词 (Esc)" aria-label="清空日志过滤">&times;</button>
+                </div>
+                <span class="muted-text mono" id="log-match-count">0 行</span>
+                <button type="button" class="btn btn-default btn-xs" id="btn-log-refresh">刷新</button>
+                <button type="button" class="btn btn-default btn-xs" id="btn-log-copy">复制</button>
+              </div>
+            </div>
+            <div class="card-body no-pad">
+              <div class="terminal-wrap">
+                <div class="terminal-box terminal-tall" id="server-log-box" role="log"></div>
+                <button type="button" class="log-jump-bottom hidden" id="btn-log-jump-bottom" aria-label="滚动到最新日志">&darr; 回到底部</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 平台定制确认模态框 -->
+  <div class="overlay hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirm-title">操作确认</h2>
+        <button type="button" class="modal-close" data-close-modal="confirm-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" id="confirm-message"></p>
+        <div class="modal-callout hidden" id="confirm-callout"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" id="confirm-cancel">取消</button>
+        <button type="button" class="btn btn-primary" id="confirm-ok">确认执行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彻底卸载并清空数据确认模态框 -->
+  <div class="overlay hidden" id="purge-uninstall-modal" role="dialog" aria-modal="true" aria-labelledby="purge-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="purge-title">彻底卸载并清空数据</h2>
+        <button type="button" class="modal-close" data-close-modal="purge-uninstall-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">将停止并注销系统服务、清理运行环境，并永久删除证书、密钥、账号与历史备份。</p>
+        <div class="modal-callout modal-callout-danger">
+          警告：数据清空后无法恢复，已导出的客户端将立即失效。
+        </div>
+        <div class="purge-backup-gate hidden" id="purge-backup-gate">
+          <div class="purge-gate-text" id="purge-gate-text"></div>
+          <label class="purge-save-confirm hidden" id="purge-save-confirm-wrap">
+            <input type="checkbox" id="purge-save-confirm-check">
+            <span>我已确认备份文件已完整保存至本地磁盘（未取消下载或被浏览器拦截）</span>
+          </label>
+          <button type="button" class="btn btn-amber btn-xs hidden" id="btn-purge-export-backup">先导出备份</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-close-modal="purge-uninstall-modal">取消</button>
+        <button type="button" class="btn btn-danger" id="btn-purge-confirm" disabled>确认彻底卸载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新建 / 编辑账号侧滑抽屉 -->
+  <div class="overlay drawer-overlay hidden" id="account-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer">
+      <div class="modal-header">
+        <h2 class="modal-title" id="drawer-title">新建账号</h2>
+        <button type="button" class="modal-close" data-close-modal="account-drawer" aria-label="关闭">&times;</button>
+      </div>
+      <form id="account-form" class="drawer-form" novalidate>
+        <div class="drawer-body">
+          <div class="form-field">
+            <label class="field-label" for="acct-f-username">账号</label>
+            <input type="text" id="acct-f-username" class="input mono" placeholder="如 ops.zhangwei 或 branch.shanghai-gw" autocomplete="off">
+            <div class="field-hint">小写字母或数字开头，支持小写字母、数字及 . _ -（1–64 位）</div>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="acct-f-password">密码</label>
+            <div class="input-with-btn">
+              <input type="password" id="acct-f-password" class="input mono" placeholder="至少 12 位密码" autocomplete="new-password">
+              <button type="button" class="btn-icon-inline" id="btn-toggle-acct-pw" title="显示或隐藏密码" aria-label="切换密码可见" aria-pressed="false">
+                <svg id="acct-pw-eye-open" aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.2 10C4 6.5 6.8 4.8 10 4.8C13.2 4.8 16 6.5 17.8 10C16 13.5 13.2 15.2 10 15.2C6.8 15.2 4 13.5 2.2 10Z"/>
+                  <circle cx="10" cy="10" r="2.3"/>
+                </svg>
+                <svg id="acct-pw-eye-off" aria-hidden="true" class="hidden" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3L17 17"/>
+                  <path d="M8.4 8.4A2.3 2.3 0 0 0 11.6 11.6"/>
+                  <path d="M5.6 5.8C4 7 2.9 8.4 2.2 10C4 13.5 6.8 15.2 10 15.2C11.4 15.2 12.7 14.8 13.9 14.2"/>
+                  <path d="M8.8 4.9C9.2 4.8 9.6 4.8 10 4.8C13.2 4.8 16 6.5 17.8 10C17.2 11.1 16.4 12.1 15.5 12.9"/>
+                </svg>
+              </button>
+            </div>
+            <div class="inline-actions mt-6">
+              <button type="button" class="btn btn-default btn-xs" id="btn-gen-pw">随机生成</button>
+              <button type="button" class="btn btn-default btn-xs" id="btn-copy-creds">复制</button>
+            </div>
+            <div class="field-hint" id="acct-f-pw-hint">至少 12 位字符，服务端仅保存密码哈希。</div>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label">状态</label>
+            <label class="switch-row">
+              <input type="checkbox" id="acct-f-enabled" class="switch-input" checked>
+              <span class="switch-track"></span>
+              <span class="switch-text">允许该账号登录</span>
+            </label>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="acct-f-expires">有效期（YYYY-MM-DD，可选）</label>
+            <div class="input-action-row">
+              <div class="input-with-btn date-input-wrap">
+                <input type="text" id="acct-f-expires" class="input mono" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off">
+                <input type="date" id="acct-f-expires-picker" class="date-picker-hidden" tabindex="-1" aria-hidden="true">
+                <button type="button" class="btn-icon-inline" id="btn-pick-expires" title="选择到期日期" aria-label="选择到期日期">
+                  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4.5" width="14" height="12.5" rx="1.8"/>
+                    <path d="M6.5 2.8V5.6M13.5 2.8V5.6M3 8.5H17"/>
+                  </svg>
+                </button>
+              </div>
+              <button type="button" class="btn btn-default btn-sm" id="btn-clear-expires">长期有效</button>
+            </div>
+            <div class="inline-actions mt-6">
+              <button type="button" class="btn btn-default btn-xs" data-expire-days="30">30 天</button>
+              <button type="button" class="btn btn-default btn-xs" data-expire-days="90">90 天</button>
+              <button type="button" class="btn btn-default btn-xs" data-expire-days="365">1 年</button>
+            </div>
+            <div class="field-hint">到期当天有效，留空表示长期有效</div>
+          </div>
+
+          <details class="drawer-advanced" id="acct-advanced-details">
+            <summary class="drawer-advanced-summary">高级配置（固定 IP / 节点子网）</summary>
+            <div class="drawer-advanced-body">
+              <div class="field-hint">普通员工账号请留空；仅分支网关或服务器节点需配置固定 IP 与下属子网。</div>
+
+              <div class="form-field">
+                <label class="field-label" for="acct-f-fixedip">固定虚拟 IP（可选）</label>
+                <input type="text" id="acct-f-fixedip" class="input mono" placeholder="留空则动态分配">
+                <div class="field-hint mono" id="acct-static-range-hint">当前静态池：-</div>
+                <div class="next-ip-row hidden" id="acct-next-ip-row">
+                  <span class="muted-text" id="acct-next-ip-label">下一可用静态 IP：</span>
+                  <button type="button" class="next-ip-pill mono" id="btn-fill-next-ip" title="点击填入固定虚拟 IP">-</button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="acct-f-iroutes">节点子网（可选，逗号或换行分隔）</label>
+                <textarea id="acct-f-iroutes" class="input textarea mono" rows="3" placeholder="如 192.168.108.0/24"></textarea>
+                <div class="field-hint">填写分支网关下属私有网段，主机位归零且不可重叠</div>
+                <div class="field-error hidden" id="acct-iroute-error" role="alert"></div>
+              </div>
+            </div>
+          </details>
+
+          <div class="field-error hidden" id="acct-form-error" role="alert"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-close-modal="account-drawer">取消</button>
+          <button type="submit" class="btn btn-primary" id="btn-acct-submit">创建账号</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 静态虚拟 IP 迁移策略模态框 -->
+  <div class="overlay hidden" id="migration-modal" role="dialog" aria-modal="true" aria-labelledby="mig-title">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 class="modal-title" id="mig-title">静态虚拟 IP 迁移策略</h2>
+        <button type="button" class="modal-close" data-close-modal="migration-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" id="mig-desc">目标 VPN 网段与以下账号现有固定虚拟 IP 存在冲突，请选择迁移处理方式：</p>
+        <div class="table-wrap mig-table-wrap">
+          <table class="data-table compact-table">
+            <thead>
+              <tr>
+                <th>账号名称</th>
+                <th>原固定 IP</th>
+                <th>按相对偏移平移结果</th>
+              </tr>
+            </thead>
+            <tbody id="mig-tbody"></tbody>
+          </table>
+        </div>
+        <div class="strategy-options">
+          <label class="strategy-card" id="mig-opt-remap-wrap">
+            <input type="radio" name="mig_strategy" value="remap_offset" id="mig-opt-remap">
+            <div>
+              <div class="strategy-title">按相对偏移自动平移</div>
+              <div class="strategy-desc" id="mig-remap-desc">保持各账号在原网段中的主机位偏移，自动映射至新网段静态保留池。</div>
+            </div>
+          </label>
+          <label class="strategy-card">
+            <input type="radio" name="mig_strategy" value="clear" id="mig-opt-clear">
+            <div>
+              <div class="strategy-title">清空冲突账号的固定 IP</div>
+              <div class="strategy-desc">移除冲突账号的静态地址绑定，改由新网段动态地址池自动分配。</div>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-close-modal="migration-modal">取消</button>
+        <button type="button" class="btn btn-primary" id="btn-mig-confirm">按所选策略应用配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 防火墙与转发命令模态框 -->
+  <div class="overlay hidden" id="firewall-modal" role="dialog" aria-modal="true" aria-labelledby="fw-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 class="modal-title" id="fw-title">防火墙与转发命令</h2>
+        <button type="button" class="modal-close" data-close-modal="firewall-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-callout fw-cloud-callout">
+          云服务器除在系统内执行以下命令外，还须在云控制台安全组放行对应端口。
+        </div>
+        <div class="tab-bar" id="fw-tabs" role="tablist" aria-label="目标系统防火墙命令">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="fw-code-output" data-fw-tab="windows">Windows (PowerShell)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="fw-code-output" data-fw-tab="linux">Linux</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="fw-code-output" data-fw-tab="darwin">macOS</button>
+        </div>
+        <div class="fw-subtabs hidden" id="fw-linux-tabs" role="tablist" aria-label="Linux 防火墙工具">
+          <button type="button" class="pill active" role="tab" aria-selected="true" aria-controls="fw-code-output" data-fw-linux="ufw">Ubuntu / Debian (ufw)</button>
+          <button type="button" class="pill" role="tab" aria-selected="false" aria-controls="fw-code-output" data-fw-linux="firewalld">CentOS / RHEL / Rocky (firewalld)</button>
+          <button type="button" class="pill" role="tab" aria-selected="false" aria-controls="fw-code-output" data-fw-linux="iptables">通用 (iptables)</button>
+        </div>
+        <div class="fw-empty-note hidden" id="fw-empty-note" role="status"></div>
+        <pre class="code-block mono" id="fw-code-output"></pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-close-modal="firewall-modal">关闭</button>
+        <button type="button" class="btn btn-primary" id="btn-fw-copy">复制命令</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
